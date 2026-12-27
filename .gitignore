@@ -1,0 +1,55 @@
+# Plaintext environment files
+.env
+.env.*
+*.env
+!.env.example
+
+# Ansible Vault passwords
+.vault_pass*
+*.vault-password
+
+# Private keys
+*.pem
+*.key
+*.p12
+*.pfx
+keys.txt
+*.agekey
+id_rsa*
+id_ed25519*
+
+# Decrypted working copies
+*.dec.yaml
+*.dec.yml
+*.plain.yaml
+*.plain.yml
+secret.yaml
+secret.yml
+secrets.yaml
+secrets.yml
+*-secret.yaml
+*-secret.yml
+*-secrets.yaml
+*-secrets.yml
+# These hold references or encrypted values, so they belong in Git.
+!*external-secret.yaml
+!*external-secret.yml
+!*sealed-secret.yaml
+!*sealed-secret.yml
+
+# Terraform: state can contain secrets in plaintext
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.example.tfvars
+
+# Cloud and cluster credentials
+kubeconfig*
+credentials.json
+
+# Tooling
+__pycache__/
+.venv/
+.DS_Store

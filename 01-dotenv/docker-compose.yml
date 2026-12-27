@@ -1,0 +1,19 @@
+services:
+  app:
+    image: python:3.14-alpine
+    command: ["python3", "/app/check_config.py"]
+    volumes:
+      - ./app:/app:ro
+    environment:
+      DB_USER: ${DB_USER:?run ../scripts/init-env.sh . first}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      API_KEY_FILE: /run/secrets/api_key
+    secrets:
+      - db_password
+      - api_key
+
+secrets:
+  db_password:
+    environment: DB_PASSWORD
+  api_key:
+    environment: API_KEY

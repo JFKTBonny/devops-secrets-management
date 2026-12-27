@@ -1,0 +1,32 @@
+name: deploy-with-vault
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write # request an OIDC token
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read secrets from Vault
+        id: vault
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          url: https://vault.example.com
+          method: jwt
+          role: github-ci
+          jwtGithubAudience: https://vault.example.com # must equal bound_audiences
+          exportEnv: false # expose as step outputs, not to every later step
+          secrets: |
+            secret/data/ci/deploy api_key | API_KEY
+
+      - name: Deploy
+        env:
+          API_KEY: ${{ steps.vault.outputs.API_KEY }}
+        run: |
+          test -n "$API_KEY"
+          echo "Secret received, deploy here"

@@ -1,0 +1,13 @@
+# API server configuration, not a manifest to kubectl apply.
+# Create a key with: openssl rand -base64 32
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources: ["secrets"]
+    providers:
+      - secretbox:
+          keys:
+            - name: key1
+              secret: REPLACE_WITH_BASE64_32_BYTE_KEY
+      # Allows reading Secrets written before encryption was turned on.
+      - identity: {}

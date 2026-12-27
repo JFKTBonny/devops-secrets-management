@@ -1,0 +1,29 @@
+name: deploy-with-aws
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write # request an OIDC token
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/github-demo-app
+          aws-region: eu-south-1
+          role-duration-seconds: 900
+
+      - name: Read the secret
+        run: |
+          value=$(aws secretsmanager get-secret-value \
+            --secret-id dev/demo-app/database \
+            --query SecretString --output text)
+          password=$(jq -r .DB_PASSWORD <<<"$value")
+          echo "::add-mask::$password"
+          test -n "$password"
+          echo "Secret received, deploy here"

@@ -1,0 +1,7 @@
+---
+app_config_dir: /tmp/demo-app
+db_user: demo_app
+
+# Values live in vault.yml, which is encrypted.
+db_password: "{{ vault_db_password }}"
+api_key: "{{ vault_api_key }}"

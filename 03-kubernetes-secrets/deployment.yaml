@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  namespace: secrets-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      serviceAccountName: demo-app
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sh", "-c", "ls -lL /etc/demo-app && exec sleep 86400"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 32Mi }
+          volumeMounts:
+            - name: secrets
+              mountPath: /etc/demo-app
+              readOnly: true
+      volumes:
+        - name: secrets
+          secret:
+            secretName: demo-app
+            defaultMode: 0440
+            items:
+              - { key: DB_USER, path: db_user }
+              - { key: DB_PASSWORD, path: db_password }
+              - { key: API_KEY, path: api_key }

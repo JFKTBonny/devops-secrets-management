@@ -1,0 +1,4 @@
+title = "devops-secrets-management"
+
+[extend]
+useDefault = true

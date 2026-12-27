@@ -1,0 +1,4 @@
+---
+# Placeholders only. The README shows how to turn this into group_vars/all/vault.yml.
+vault_db_password: change-me
+vault_api_key: change-me

@@ -1,0 +1,40 @@
+# Used by the pod. It has no permissions.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: demo-app
+  namespace: secrets-demo
+automountServiceAccountToken: false
+---
+# Example identity that may read one named Secret and nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: secret-reader
+  namespace: secrets-demo
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: read-demo-app-secret
+  namespace: secrets-demo
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["demo-app"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-demo-app-secret
+  namespace: secrets-demo
+subjects:
+  - kind: ServiceAccount
+    name: secret-reader
+    namespace: secrets-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: read-demo-app-secret
